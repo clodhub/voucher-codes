@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "id": "voucher-codes-connected",
+  "title": "Voucher codes: connected consumer",
+  "status": "example",
+  "view": "component",
+  "focus": "component",
+  "definitions": [
+    {
+      "id": "com.clodhub.voucher-codes",
+      "name": "Voucher codes",
+      "kind": "component",
+      "status": "example",
+      "package": "pkg:clod/com.clodhub/voucher-codes",
+      "version": "0.1.0",
+      "ports": [
+        {
+          "id": "random-source",
+          "name": "Random source",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/random-source",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "voucher-codes",
+          "name": "Voucher codes",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/voucher-codes",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": [
+        {
+          "id": "groups",
+          "name": "Groups",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 3
+        },
+        {
+          "id": "groupLength",
+          "name": "Grouplength",
+          "type": "number",
+          "required": false,
+          "secret": false,
+          "default": 4
+        },
+        {
+          "id": "alphabet",
+          "name": "Alphabet",
+          "type": "string",
+          "required": false,
+          "secret": false,
+          "default": "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+        }
+      ]
+    },
+    {
+      "id": "consumer",
+      "name": "Example application consumer",
+      "kind": "application",
+      "status": "example",
+      "revision": "0.1.0",
+      "ports": [
+        {
+          "id": "voucher-codes",
+          "name": "Voucher codes",
+          "direction": "input",
+          "kind": "interface",
+          "type": "com.clodhub/voucher-codes",
+          "version": "1.0.0",
+          "required": true,
+          "cardinality": "one"
+        },
+        {
+          "id": "random-source",
+          "name": "Random source",
+          "direction": "output",
+          "kind": "interface",
+          "type": "com.clodhub/random-source",
+          "version": "1.0.0"
+        }
+      ],
+      "settings": []
+    }
+  ],
+  "instances": [
+    {
+      "id": "component",
+      "name": "Voucher codes",
+      "definition": "com.clodhub.voucher-codes",
+      "configuration": {}
+    },
+    {
+      "id": "consumer",
+      "name": "Example consumer",
+      "definition": "consumer",
+      "configuration": {}
+    }
+  ],
+  "connections": [
+    {
+      "source": {
+        "instance": "component",
+        "port": "voucher-codes"
+      },
+      "target": {
+        "instance": "consumer",
+        "port": "voucher-codes"
+      }
+    },
+    {
+      "source": {
+        "instance": "consumer",
+        "port": "random-source"
+      },
+      "target": {
+        "instance": "component",
+        "port": "random-source"
+      }
+    }
+  ]
+}

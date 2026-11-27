@@ -1,0 +1,273 @@
+{
+  "name": "voucher-codes",
+  "version": "0.1.0",
+  "sourceRevision": "219d7dc979278f850fe0efd83c5e11eee26c3217",
+  "title": "Voucher codes",
+  "description": "Readable bearer codes such as ABCD-EFGH-JKMN for gift cards, member vouchers and email verification, each character drawn without bias from a random source, and the reading of typed codes back into their stored form.",
+  "facilities": [
+    {
+      "id": "voucher-codes",
+      "description": "Generate grouped and short codes from a random source, normalise and recognise typed codes, and retry on a taken code"
+    }
+  ],
+  "provides": [
+    {
+      "id": "voucher-codes",
+      "type": "com.clodhub/voucher-codes",
+      "version": "1.0.0",
+      "path": "interfaces/voucher-codes.json"
+    }
+  ],
+  "requires": [
+    {
+      "id": "random-source",
+      "type": "com.clodhub/random-source",
+      "version": "1.0.0",
+      "path": "interfaces/required-random-source.json"
+    }
+  ],
+  "collect": [
+    {
+      "id": "groups",
+      "type": "integer",
+      "grammar": "integer",
+      "required": false,
+      "secret": false,
+      "default": 3
+    },
+    {
+      "id": "groupLength",
+      "type": "integer",
+      "grammar": "integer",
+      "required": false,
+      "secret": false,
+      "default": 4
+    },
+    {
+      "id": "alphabet",
+      "type": "string",
+      "grammar": "identifier",
+      "required": false,
+      "secret": false,
+      "default": "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    }
+  ],
+  "dependencies": [],
+  "tools": {
+    "node": "26.5"
+  },
+  "suites": [
+    {
+      "id": "web",
+      "argv": [
+        "node",
+        "--test",
+        "tests/web.test.ts"
+      ]
+    }
+  ],
+  "templates": [
+    "implementation/server/settings.ts"
+  ],
+  "text": {
+    "purpose": "A gift card, a member voucher or an email confirmation is claimed by whoever holds its code, so the code must be impossible to guess and easy to read aloud and type. This component makes codes of `groups` groups of `groupLength` characters joined by hyphens (`ABCD-EFGH-JKMN` with the defaults: 60 random bits) and short one-group codes for email verification. Every character is one `int(alphabet length)` draw from the random source it is given (fair-shuffle's cryptographic source in a shop), so codes are as unbiased as that source. The default alphabet leaves out `I`, `O`, `0` and `1`. It also reads what people type or paste (any case, spaces or dashes between groups, or no separators) back into the stored form, so lookups find the card, and retries with a new code when the store reports the code is taken.",
+    "userInputs": "`groups` (1 to 8) and `groupLength` (2 to 16) give the shape; `alphabet` is upper-case letters and digits, each once. A shape that would carry fewer than 40 random bits is refused at start-up. Change the shape only before any code is issued: codes of another shape are no longer recognised by `normalise`.",
+    "integration": "The application creates the random source once (`createSource({ source: \"secure\" })` from fair-shuffle) and passes it as `source` to `createVoucherCodes`, then hands the result to every component with a voucher-codes requirement (gift-cards, member-pricing, email-verification). Store codes as `generate()` returns them and pass anything a person typed through `normalise()` before a lookup; `null` means it cannot be a code. Wrap the insert of a new coded document in `withRetry(attempt, isDuplicateKey)` with a unique index on the code. Server only: codes are made where they are stored.",
+    "infrastructure": "No service or account; a pure library. Randomness comes from the random source the application passes in.",
+    "verification": "`tests/web.test.ts` checks the settings template and its defaults, the setting ranges and the 40-bit floor, that each character is one draw over the alphabet's length mapped in order, a chi-squared test of 32,000 characters from a seeded source, short codes, the reading of typed codes (case, spaces, en dashes, full-width letters, wrong lengths, characters outside the alphabet), the collision retry and its limit, and the example with a cryptographic source. The voucher-codes class suite (`classes/voucher-codes-class/check.mjs`) checks the same contract against any implementation with its own doubles of the random source.",
+    "scenarios": "A customer buys a gift card: the shop stores `KQ7M-3TXA-HP9C` and emails it. The recipient reads it out over the phone as \"kq7m 3txa hp9c\"; the staff member types it in lower case with spaces and the shop finds the card. A shopper confirms an email address with the six-character code `X4KM9P`.",
+    "updates": "Patch updates replace the files only; the component keeps no data. Changing `groups`, `groupLength` or `alphabet` after codes have been issued stops `normalise` recognising the earlier codes, so keep the shape for the life of the shop."
+  },
+  "agentInstructions": "Select this component for the voucher-codes slot whenever gift cards, member pricing or email verification are included. Keep the default settings unless the owner asks for another code shape. Connect its `random-source` requirement to the fair-shuffle component (setting `source` `secure`), and connect the provided `voucher-codes` to gift-cards, member-pricing and email-verification.",
+  "developerInstructions": "Nothing to supply. Create one instance at start-up: `createVoucherCodes({ source: createSource({ source: \"secure\" }) })` (fair-shuffle's entry module), and pass it to the components with a voucher-codes requirement. Normalise every code that comes from a person, a link or a form before looking it up.",
+  "suitability": {
+    "format": 1,
+    "jobs": [
+      "voucher-codes"
+    ],
+    "profiles": [
+      {
+        "id": "any",
+        "load": {},
+        "cost": "none",
+        "regions": [
+          "any"
+        ],
+        "compliance": []
+      }
+    ],
+    "notes": "A pure library: no provider and no limits of its own."
+  },
+  "infrastructure": {
+    "accounts": [],
+    "deployedReason": "No deployed service: a library the application's server code calls."
+  },
+  "modules": {
+    "server": "server/index.ts"
+  },
+  "toolchains": {
+    "server": [
+      {
+        "name": "node",
+        "versionRange": ">=26.5.0 <27.0.0",
+        "probe": [
+          "node",
+          "--version"
+        ],
+        "install": {
+          "macos": [
+            "brew",
+            "install",
+            "node"
+          ],
+          "windows": [
+            "winget",
+            "install",
+            "--exact",
+            "--id",
+            "OpenJS.NodeJS"
+          ],
+          "linux": null
+        },
+        "manual": "Without the package manager, install Node 26 from nodejs.org (the installer, or the zip or tar archive with its folder put first on PATH); on Linux also from the NodeSource repository."
+      }
+    ]
+  },
+  "upstream": [],
+  "compatibility": {
+    "runtimes": {
+      "node": ">=26.5.0 <27.0.0"
+    },
+    "frameworks": {},
+    "dependencies": [],
+    "styles": {
+      "scope": "none",
+      "namespaces": [],
+      "conflicts": []
+    }
+  },
+  "maintenance": {
+    "owners": [
+      "Level N Ltd"
+    ],
+    "contact": "https://github.com/clodhub/voucher-codes/issues",
+    "repository": "https://github.com/clodhub/voucher-codes",
+    "updates": {
+      "source": "https://github.com/clodhub/voucher-codes/releases",
+      "strategy": "manual"
+    }
+  },
+  "classes": [
+    {
+      "reference": {
+        "name": "pkg:clod/com.clodhub/voucher-codes-class",
+        "version": "1.0.0",
+        "digest": "0b746fcf6ba261c3e82822d10b28e5e8d8b390db40953ab822063519e21eb3df"
+      },
+      "descriptor": {
+        "format": 3,
+        "name": "pkg:clod/com.clodhub/voucher-codes-class",
+        "version": "1.0.0",
+        "title": "Voucher codes",
+        "summary": "Readable bearer codes in hyphenated groups, drawn without bias from a random source, and the reading of typed codes",
+        "category": "commerce/catalogue-and-pricing",
+        "presentation": "none",
+        "provides": [
+          {
+            "type": "com.clodhub/voucher-codes",
+            "version": "1.0.0",
+            "path": "classes/voucher-codes-class/voucher-codes.json",
+            "modules": {
+              "server": [
+                "server/index.ts"
+              ]
+            }
+          }
+        ],
+        "requires": [
+          {
+            "type": "com.clodhub/random-source",
+            "version": "1.0.0"
+          }
+        ],
+        "settings": {
+          "type": "object",
+          "properties": {
+            "groups": {
+              "type": "integer"
+            },
+            "groupLength": {
+              "type": "integer"
+            },
+            "alphabet": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "inventory": [
+          {
+            "path": "classes/voucher-codes-class/check.mjs",
+            "digest": "ddf500638a0f0ae611c7ba8e8abffa35a26904fb1fb97efdfca6dcf58e042fa3"
+          },
+          {
+            "path": "classes/voucher-codes-class/runtime.mjs",
+            "digest": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0"
+          },
+          {
+            "path": "classes/voucher-codes-class/voucher-codes.json",
+            "digest": "ee531e3610f99af787429287390a9aaa875c293722bf0b67ba2c074bbacaaa71"
+          }
+        ],
+        "verification": [
+          {
+            "id": "shared",
+            "root": "package",
+            "argv": [
+              "node",
+              "classes/voucher-codes-class/check.mjs"
+            ],
+            "cwd": ".",
+            "prepare": [],
+            "tools": {
+              "node": "26.5"
+            },
+            "fixtures": [
+              "classes/voucher-codes-class/check.mjs"
+            ],
+            "locks": [],
+            "network": false,
+            "timeoutSeconds": 60,
+            "expectedExit": 0,
+            "scope": "required-local",
+            "requirements": []
+          }
+        ]
+      }
+    }
+  ],
+  "implements": [
+    {
+      "name": "pkg:clod/com.clodhub/voucher-codes-class",
+      "version": "1.0.0",
+      "digest": "0b746fcf6ba261c3e82822d10b28e5e8d8b390db40953ab822063519e21eb3df"
+    }
+  ],
+  "release": {
+    "channel": "features",
+    "fixes": []
+  },
+  "images": [],
+  "vulnerabilityWaivers": [],
+  "supportedPlatforms": [
+    "server"
+  ],
+  "licence": "Apache-2.0",
+  "licenceFile": "LICENCE",
+  "noticeFile": "NOTICE",
+  "platforms": [
+    "server"
+  ]
+}
