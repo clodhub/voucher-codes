@@ -1,0 +1,44 @@
+{
+  "id": "com.clodhub.voucher-codes",
+  "name": "Voucher codes",
+  "kind": "component",
+  "status": "example",
+  "package": "pkg:clod/com.clodhub/voucher-codes",
+  "version": "0.2.0",
+  "ports": [
+    {
+      "id": "voucher-codes",
+      "name": "Voucher codes",
+      "direction": "output",
+      "kind": "interface",
+      "type": "com.clodhub/voucher-codes",
+      "version": "1.0.0"
+    }
+  ],
+  "settings": [
+    {
+      "id": "groups",
+      "name": "Groups",
+      "type": "number",
+      "required": false,
+      "secret": false,
+      "default": 3
+    },
+    {
+      "id": "groupLength",
+      "name": "Grouplength",
+      "type": "number",
+      "required": false,
+      "secret": false,
+      "default": 4
+    },
+    {
+      "id": "alphabet",
+      "name": "Alphabet",
+      "type": "string",
+      "required": false,
+      "secret": false,
+      "default": "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    }
+  ]
+}
